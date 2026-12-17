@@ -6,7 +6,7 @@
   - 用法：把 part1.zip 和 part2.zip 都解压到游戏根目录（Mount & Blade II Bannerlord）合并覆盖，解压后游戏根目录直接得到 `bin` 和 `Modules` 文件夹；也可以解压到临时目录后把里面的 `bin` 和 `Modules` 复制到游戏根目录。
   - 首次安装请先备份原游戏 `bin\\Win64_Shipping_Client\\TaleWorlds.ObjectSystem.dll` 和 `DmodeTools.dll`（包内已带兼容版）。
 - 使用官方启动器或 MOD 启动器启动（**不需要 bat 脚本**，这样可以同时加载其他 MOD）：
-  1. 运行游戏根目录的 `TaleWorlds.MountAndBlade.Launcher.exe`（Steam 点「开始游戏」也会打开官方启动器）。
+  1. 在 Steam 库点「开始游戏」打开官方启动器，或运行游戏目录 `bin\Win64_Shipping_Client\TaleWorlds.MountAndBlade.Launcher.exe`。
   2. 在 Singleplayer → Mods 里勾选前置与以下模块（可按需额外勾选其他 MOD），并保持加载顺序：
      `Bannerlord.Harmony`、`Bannerlord.ButterLib`、`Bannerlord.UIExtenderEx`、`Bannerlord.MBOptionScreen`、`HFor1.2+`、`Native`、`SandBoxCore`、`Sandbox`、`StoryMode`、`CustomBattle`、`BirthAndDeath`、`zCaptivityEvents`、`Hom_SGJianKe`、`Hom_QinLiangYu`、`Hom_DaQiao`、`Hom_Beatrice`、`Hom_Tsarist`、`Cloud-RainRequiem_equipment`、`Cloud-RainRequiem_MYS`、`Cloud-RainRequiem_SHaoEn`、`Cloud-RainRequiem_YYT`、`Hom_DFXFZhaoYun`、`Hom_NightFox`、`Hom_ZJArcher`、`zCEArenaFighterExpansion`、`zCEDefaults`、`zCENaoxiaoqi`、`zCENaoxiaoqiSponsor`
   3. 点击 Play 启动。也可用 Novus Launcher / Bannerlord Mod Launcher 等第三方 MOD 启动器按同样列表勾选。
@@ -14,6 +14,7 @@
 - 分模块包（全部解压到游戏根目录合并覆盖同样可玩）：`yunyu-shangge-ready-00-README-bin.zip` ~ `yunyu-shangge-ready-18-Hom_ZJArcher.zip`，共 19 个。
 - 工具与文档：`yunyu-shangge-tools-docs.zip`、`yunyu-shangge-extracted-misc-decompiled-patched.zip`。
 
+---
 ---
 ---
 

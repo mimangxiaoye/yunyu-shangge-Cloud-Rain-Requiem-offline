@@ -1,0 +1,10 @@
+﻿云雨殇歌 离线本地化 一键解压可玩包（bin + Modules）
+====================================================
+下载地址：https://github.com/mimangxiaoye/yunyu-shangge-offline/releases/tag/v1.0.0
+
+1. 下载 yunyu-shangge-bin-Modules-part1.zip 与 yunyu-shangge-bin-Modules-part2.zip。
+2. 两个压缩包都解压到游戏根目录（Mount & Blade II Bannerlord）合并覆盖，
+   解压后根目录直接就是 bin 和 Modules 文件夹；也可先解压到临时目录，再把 bin 和 Modules 复制到游戏根目录。
+3. 首次安装先备份原游戏 bin\Win64_Shipping_Client\TaleWorlds.ObjectSystem.dll 和 DmodeTools.dll。
+4. 需要已安装创意工坊前置：Bannerlord.Harmony、ButterLib、UIExtenderEx、MBOptionScreen。
+5. 双击游戏根目录的 启动游戏.bat 即可直接进入游戏（按需修改 bat 里的默认路径）。

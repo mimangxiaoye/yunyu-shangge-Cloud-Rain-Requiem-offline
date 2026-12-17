@@ -1,10 +1,58 @@
-﻿云雨殇歌 离线本地化 一键解压可玩包（bin + Modules）
+﻿云雨殇歌 离线本地化 可玩包（bin + Modules）安装说明
 ====================================================
 下载地址：https://github.com/mimangxiaoye/yunyu-shangge-offline/releases/tag/v1.0.0
 
-1. 下载 yunyu-shangge-bin-Modules-part1.zip 与 yunyu-shangge-bin-Modules-part2.zip。
-2. 两个压缩包都解压到游戏根目录（Mount & Blade II Bannerlord）合并覆盖，
-   解压后根目录直接就是 bin 和 Modules 文件夹；也可先解压到临时目录，再把 bin 和 Modules 复制到游戏根目录。
-3. 首次安装先备份原游戏 bin\Win64_Shipping_Client\TaleWorlds.ObjectSystem.dll 和 DmodeTools.dll。
-4. 需要已安装创意工坊前置：Bannerlord.Harmony、ButterLib、UIExtenderEx、MBOptionScreen。
-5. 双击游戏根目录的 启动游戏.bat 即可直接进入游戏（按需修改 bat 里的默认路径）。
+一、下载与解压
+1. 推荐整包：下载 yunyu-shangge-bin-Modules-part1.zip 和 yunyu-shangge-bin-Modules-part2.zip。
+   两个压缩包都解压到游戏根目录（Mount & Blade II Bannerlord），合并覆盖；
+   解压后游戏根目录直接就是 bin 和 Modules 两个文件夹。也可以先解压到临时目录，再把 bin 和 Modules 复制到游戏根目录覆盖。
+   （分模块包 yunyu-shangge-ready-00-README-bin.zip ~ 18-Hom_ZJArcher.zip 全部解压到游戏根目录合并覆盖，效果相同。）
+2. 首次安装请先备份游戏原有：
+   bin\Win64_Shipping_Client\TaleWorlds.ObjectSystem.dll
+   bin\Win64_Shipping_Client\DmodeTools.dll
+   包内 bin\Win64_Shipping_Client 已包含这两个兼容 DLL，直接覆盖即可。
+3. 必须已安装 Steam 创意工坊前置：Bannerlord.Harmony、Bannerlord.ButterLib、Bannerlord.UIExtenderEx、Bannerlord.MBOptionScreen (MCMv5)。
+
+二、启动方式（不再需要 bat 脚本，用官方启动器或 MOD 启动器勾选模块即可，方便同时加载其他 MOD）
+1. 关闭游戏。
+2. 运行游戏根目录的官方启动器 TaleWorlds.MountAndBlade.Launcher.exe（在 Steam 库点「开始游戏」也会先打开官方启动器）。
+3. 进入 Singleplayer（单人游戏）→ Mods（模块）页面，勾选下列模块，并确保按以下顺序从上到下排列
+   （可以按需再勾选你自己的其他 MOD；加载本套模块之外的 MOD 时放在合适位置即可）：
+   Bannerlord.Harmony
+   Bannerlord.ButterLib
+   Bannerlord.UIExtenderEx
+   Bannerlord.MBOptionScreen
+   HFor1.2+
+   Native
+   SandBoxCore
+   Sandbox
+   StoryMode
+   CustomBattle
+   BirthAndDeath
+   zCaptivityEvents
+   Hom_SGJianKe
+   Hom_QinLiangYu
+   Hom_DaQiao
+   Hom_Beatrice
+   Hom_Tsarist
+   Cloud-RainRequiem_equipment
+   Cloud-RainRequiem_MYS
+   Cloud-RainRequiem_SHaoEn
+   Cloud-RainRequiem_YYT
+   Hom_DFXFZhaoYun
+   Hom_NightFox
+   Hom_ZJArcher
+   zCEArenaFighterExpansion
+   zCEDefaults
+   zCENaoxiaoqi
+   zCENaoxiaoqiSponsor
+4. 点击 Play 启动游戏。
+   （也可以使用 Novus Launcher / Bannerlord Mod Launcher 等第三方 MOD 启动器，同样在模块列表勾选以上模块并保持顺序。）
+
+说明：
+- 官方启动器勾选模块与之前 bat 里的 _MODULES_ 顺序完全一致，且可以额外勾选其他 MOD，所以不再需要运行 bat。
+- 本套无需运行 云雨殇歌激活.exe、无需激活码、无需联网服务器。
+- 8 个 Hom_* 模块的 RuntimeDataCache 是真实贴图数据，请勿删除（已包含在包内）。
+- Cloud-RainRequiem_MYS / SHaoEn / YYT 的 RuntimeDataCache 为可选缓存，已省略以减小体积。
+- zCENaoxiaoqi 包含从创意工坊复制的 AssetPackages\pack0.tpac（13 张 UI_loading 过场加载图）。
+- 所有模块 XML 已校验（0 缺失物品引用、0 未解析依赖）；源码脚本与报告见仓库与 yunyu-shangge-tools-docs.zip。

@@ -15,7 +15,7 @@
 
 二、启动方式（不再需要 bat 脚本，用官方启动器或 MOD 启动器勾选模块即可，方便同时加载其他 MOD）
 1. 关闭游戏。
-2. 运行游戏根目录的官方启动器 TaleWorlds.MountAndBlade.Launcher.exe（在 Steam 库点「开始游戏」也会先打开官方启动器）。
+2. 在 Steam 库点「开始游戏」打开官方启动器，或运行游戏目录 bin\Win64_Shipping_Client\TaleWorlds.MountAndBlade.Launcher.exe。
 3. 进入 Singleplayer（单人游戏）→ Mods（模块）页面，勾选下列模块，并确保按以下顺序从上到下排列
    （可以按需再勾选你自己的其他 MOD；加载本套模块之外的 MOD 时放在合适位置即可）：
    Bannerlord.Harmony

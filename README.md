@@ -2,12 +2,19 @@
 下载地址：https://github.com/mimangxiaoye/yunyu-shangge-offline/releases/tag/v1.0.0
 
 - 推荐整包：`yunyu-shangge-bin-Modules-part1.zip` + `yunyu-shangge-bin-Modules-part2.zip`
-  - 说明：GitHub 单个 Release 附件上限 2GB、代码仓库单文件上限 100MB，而完整 bin+Modules 解压前压缩包合计约 2.7GB，所以整包拆成 2 个压缩包放进 Releases；主页仓库只放说明、安装脚本与开源脚本源码。
+  - 说明：GitHub 单个 Release 附件上限 2GB、代码仓库单文件上限 100MB，而完整 bin+Modules 压缩包合计约 2.7GB，所以整包拆成 2 个压缩包放进 Releases；主页仓库只放说明、安装文本与开源脚本源码。
   - 用法：把 part1.zip 和 part2.zip 都解压到游戏根目录（Mount & Blade II Bannerlord）合并覆盖，解压后游戏根目录直接得到 `bin` 和 `Modules` 文件夹；也可以解压到临时目录后把里面的 `bin` 和 `Modules` 复制到游戏根目录。
-  - 首次安装请先备份原游戏 `bin\Win64_Shipping_Client\TaleWorlds.ObjectSystem.dll` 和 `DmodeTools.dll`（包内已带兼容版）。双击游戏根目录的 `启动游戏.bat` 即可按全部模块顺序启动。
+  - 首次安装请先备份原游戏 `bin\\Win64_Shipping_Client\\TaleWorlds.ObjectSystem.dll` 和 `DmodeTools.dll`（包内已带兼容版）。
+- 使用官方启动器或 MOD 启动器启动（**不需要 bat 脚本**，这样可以同时加载其他 MOD）：
+  1. 运行游戏根目录的 `TaleWorlds.MountAndBlade.Launcher.exe`（Steam 点「开始游戏」也会打开官方启动器）。
+  2. 在 Singleplayer → Mods 里勾选前置与以下模块（可按需额外勾选其他 MOD），并保持加载顺序：
+     `Bannerlord.Harmony`、`Bannerlord.ButterLib`、`Bannerlord.UIExtenderEx`、`Bannerlord.MBOptionScreen`、`HFor1.2+`、`Native`、`SandBoxCore`、`Sandbox`、`StoryMode`、`CustomBattle`、`BirthAndDeath`、`zCaptivityEvents`、`Hom_SGJianKe`、`Hom_QinLiangYu`、`Hom_DaQiao`、`Hom_Beatrice`、`Hom_Tsarist`、`Cloud-RainRequiem_equipment`、`Cloud-RainRequiem_MYS`、`Cloud-RainRequiem_SHaoEn`、`Cloud-RainRequiem_YYT`、`Hom_DFXFZhaoYun`、`Hom_NightFox`、`Hom_ZJArcher`、`zCEArenaFighterExpansion`、`zCEDefaults`、`zCENaoxiaoqi`、`zCENaoxiaoqiSponsor`
+  3. 点击 Play 启动。也可用 Novus Launcher / Bannerlord Mod Launcher 等第三方 MOD 启动器按同样列表勾选。
+  - 官方启动器勾选的模块与之前 bat 的 `_MODULES_` 顺序一致，且能额外加载其他 MOD，因此不再需要运行 bat。
 - 分模块包（全部解压到游戏根目录合并覆盖同样可玩）：`yunyu-shangge-ready-00-README-bin.zip` ~ `yunyu-shangge-ready-18-Hom_ZJArcher.zip`，共 19 个。
 - 工具与文档：`yunyu-shangge-tools-docs.zip`、`yunyu-shangge-extracted-misc-decompiled-patched.zip`。
 
+---
 ---
 
 ## 稍等一下，当前正在上传，同时本人熬了一个通宵了，可能等起床再发布源码，稍等稍等

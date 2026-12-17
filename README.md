@@ -78,7 +78,7 @@
 5. 运行 `scripts/install_runtime_cache.py` 的检查逻辑/`scripts/validate_rdc_mapping.py` 确认 TPAC 与 RDC GUID 一一对应。
 6. 将 `经典慕云殇\bin\Win64_Shipping_Client` 中改造版 `TaleWorlds.ObjectSystem.dll` 与配套 `DmodeTools.dll` 复制到游戏 `bin\Win64_Shipping_Client`（原版备份见 `D:\wode\backup\bin_original`），用于兼容 `MBObjectBase.HandleModsFile`。
 7. 从创意工坊 `261550/3639949481/AssetPackages/pack0.tpac` 复制到 `Modules\zCENaoxiaoqi\AssetPackages\pack0.tpac`。
-8. 使用 `scripts/start_local_playtest.bat` 启动游戏（不要运行 `云雨殇歌激活.exe`）。
+8. 启动游戏推荐使用官方启动器（Steam 点「开始游戏」或运行 `bin\Win64_Shipping_Client\TaleWorlds.MountAndBlade.Launcher.exe`），在 Singleplayer → Mods 按上面顺序勾选模块即可，可同时额外勾选其他 MOD（不需要运行 `云雨殇歌激活.exe`）。`scripts/start_local_playtest.bat` 仅作旧版备用脚本保留。
 
 ## 脚本清单
 
@@ -91,7 +91,7 @@
 | `scripts/check_event_backgrounds.py` | 校验事件静态/动态背景 CG 引用 |
 | `scripts/check_head_meshes.py` | 校验头饰/披风物品 mesh 与 TPAC |
 | `scripts/validate_real_mods.py` | 校验 XML/依赖/物品引用 |
-| `scripts/start_local_playtest.bat` | 离线启动 Bannerlord 的模块加载顺序 |
+| `scripts/start_local_playtest.bat` | 旧版备用启动脚本（推荐直接用官方/MOD 启动器勾选模块，方便加载其他 MOD） |
 | 其余 `scripts/*` | 构建、检查、报告与日志落盘辅助脚本 |
 
 ## 已记录的问题与结论

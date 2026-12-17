@@ -1,0 +1,70 @@
+云雨殇歌 CG/加载过场与报错排查报告
+生成时间: 2026-12-18 04:25:20
+
+一、模型变空气的根因(已修复)
+1. 之前从 fans版前置装备包 与 三合一V2.0 安装模块时，脚本 copytree_no_cache 排除了 RuntimeDataCache 目录（D:\wode\scripts\build_real_prereqs_3in1.py 第 13 行）。
+2. fans版前置装备包 里 8 个 Hom_* 模块的 Assets\*\*_tex.tpac 只有 487~522 字节，不包含像素数据，只包含
+   TPAC 头 + 纹理路径字符串 "$BASE/Modules/Hom_XXX/AssetSources/...tga"；对应的 AssetSources 目录在发行包里是 0 文件。
+   真正的 DXT 纹理数据在这个模块自己的 RuntimeDataCache\<GUID>.rdc 里（RDC0 格式，按同名 GUID 与 tpac 头第 8 字节起的 16 字节 GUID 对应）。
+   例: Hom_SGJianKe\Assets\hom_sgjianke\hom_sgjianke_body_d_tex.tpac (487 B, GUID 93F65D11-E463-4670-B584-ABCCEB0FA937)
+       <-> Hom_SGJianKe\RuntimeDataCache\93F65D11-E463-4670-B584-ABCCEB0FA937.rdc (699229 B, DXT1/B8G8R8 数据)
+   同模块 15 个 rdc 全部与 tpac 内的 GUID 一一匹配；8 个 Hom_* 共 129 个 rdc 全部匹配（见 validate_rdc_mapping.py）。
+3. 修复: 编写 D:\wode\scripts\install_runtime_cache.py，把 source 包中的 RuntimeDataCache 原样恢复到
+   D:\wode\playtest\Modules_local 与 游戏 Modules 下 12 个模块：
+   - Cloud-RainRequiem_equipment 10 rdc / 15.0 MB
+   - Hom_Beatrice 12 / 71.3 MB
+   - Hom_DFXFZhaoYun 7 / 5.5 MB
+   - Hom_DaQiao 18 / 15.2 MB
+   - Hom_NightFox 12 / 29.2 MB
+   - Hom_QinLiangYu 16 / 16.0 MB
+   - Hom_SGJianKe 15 / 34.1 MB
+   - Hom_Tsarist 36 / 120.1 MB
+   - Hom_ZJArcher 14 / 48.9 MB
+   - Cloud-RainRequiem_MYS 62 / 625.6 MB
+   - Cloud-RainRequiem_SHaoEn 44 / 771.5 MB
+   - Cloud-RainRequiem_YYT 17 / 153.0 MB
+   合计 263 个 .rdc，1905.6 MB（每个目标位置）。HFor1.2 无 RuntimeDataCache。
+4. 说明: 经典慕云殇/三合一V2.0 的 pack0.tpac 内本身含完整 TPAC 数据，但配套 RuntimeDataCache 也是原包组成部分，已一并恢复。
+
+二、CG / 加载过场排查(是否缺服务器资源)
+1. 全模块视频文件检查:
+   - 云雨殇歌所有模块(zCEArenaFighterExpansion/zCEDefaults/zCENaoxiaoqi/zCENaoxiaoqiSponsor/zCaptivityEvents/
+     Cloud-Rain*/Hom_*/HFor1.2)中 0 个 .mp4/.ivf/.bik/.webm/.avi/.ogv 文件。
+   - 游戏内能搜到的视频全部是原版自带:
+     Native/Videos/TWLogo_and_Partners.mp4 / .ivf / .ogg
+     SandBox/Videos/CampaignIntro/campaign_intro.ivf / .ogg / .srt
+     SandBox/Videos/CampaignOutro/...
+   - 实测日志 rgl_log_36800.txt (04:20:14~04:20:53) 显示 GauntletVideoPlaybackScreen 播放两次:
+     一次是启动 TWLogo_and_Partners，另一次是新建战役后的原版 CampaignIntro(campaign_intro.ivf/mp4)，
+     随后进入角色创建画面；这是原版过场，不在服务器也不属于 mod 文件。
+2. CG 图片与动态 CG:
+   - zCE 模块共 3295 个 png/jpg(3291 个唯一文件名)，与原 public 包加密模块解密后数量(2735)+Onlyfans包(560)完全一致；
+     zCENaoxiaoqiSponsor 的 560 张图与 Onlyfans版V0.1.23 逐文件名 100% 对应，无缺失。
+   - 动态 CG 动画(事件 XML 的 <BackgroundAnimation>)共 30 段、2416 帧引用，全部能在本地 Images 中找到，
+     0 缺失。包含 CE_dcg_jiao_000~109(yunshang_jiao 110 帧)、Male_CGS_01、GYE2 等序列。
+   - 静态事件背景 <BackgroundName> 共 3576 处引用，其中 3545 处存在，31 处无同名文件，全部是静态背景(非动画帧)。
+     缺失名: JS_NS_CF_32, YT_R_F_sh_31, YT_R_F_HB_016, DE_CAPTOR_MXB, CE_CBSI7, CE_PSTH19/20/21,
+     AS_43, R_F_XS_JZ_49/58, CE_SPOUSE_ztj9/11, FightingPit1/30A/38/39/40/41/42/43/44/45/46/47。
+     这些在原始 public 加密包解出的文件里也同样没有(属于作者公开包自带缺口/笔误，如 FightingPit1 应为 FightingPit01)，
+     不是服务器下发资源。
+3. 激活器与服务器残留检查:
+   - 云雨殇歌激活.exe 只含 1 个作者主页 URL (https://fansky.net/mrkunkun)，没有下载/视频接口。
+   - DmodeTools.dll / Dpublic.dll / Runcheck.dll 无非证书类 http(s) URL；DmodeTools.dll 无 .mp4/.bik/LoadingScreen/PlayVideo 字符串；
+     CaptivityEvents.dll 反编译源码中无 LoadingScreen/Video/WebClient/HttpClient/Download 逻辑。
+4. 结论: 不存在因服务器跑路而缺失的 CG 过场/加载过场资源；你记忆里的过场是原版战役开场视频或事件动态 CG，
+   所有事件 CG(含动态帧序列)已完整在本地；不需要联网补任何东西。
+
+三、本次实测启动与报错记录
+- 启动方式: 用 start_local_playtest.bat 同参数启动 Bannerlord.exe，日志 rgl_log_36800.txt。
+- 04:19:59~04:20:53: 启动、模块加载、原版logo视频、进入主菜单、进入 StoryMode 新战役/角色创建均正常，0 异常。
+- 04:21:07: 进入教程训练场 TrainingField 任务，04:21:10~04:21:13 执行 Bake Terrain，
+  04:21:15.197 出现:
+  ERROR: rglGPU_device_d3d11::create_render_texture
+  GPU 设备实例已经暂停。使用 GetDeviceRemovedReason 以确定相应的措施。
+- 同时 Windows 系统事件: 04:21:11 nvlddmkm ID 153 (Device Video7 GPUID 100)，04:21:16 Display ID 4101
+  "Display driver nvlddmkm stopped responding and has successfully recovered."
+  -> 这是 NVIDIA 显卡驱动 TDR 超时重置(GPU device removed)，不是缺文件/缺模块报错；当时角色创建与模型渲染已正常加载过。
+- 处理建议: 完全关闭旧的游戏进程后重新启动；若进入战场/训练场再次 TDR，可先更新 NVIDIA 驱动(当前 32.0.16.1742 较旧)/
+  把画质或分辨率调低一档(当前桌面 2560x1440)再试；本问题与 mod 缺资源无关。
+- 另外提醒: 04:21 那次测试中进入了训练场，日志显示角色创建阶段正常，之后训练场地形烘焙触发显卡驱动重置；
+  测试结束后已用 WMI 结束 PID 36800，避免残留进程。

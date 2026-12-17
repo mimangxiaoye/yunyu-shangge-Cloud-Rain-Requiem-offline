@@ -1,0 +1,43 @@
+云雨殇歌 游戏 Loading 过场图片来源与修复
+生成时间: 2026-12-18 04:51:40
+
+一、你问的备份目录 云雨殇歌Onlyfans版V0.1.23 里有没有 Loading 图片?
+- 路径: C:\Users\hanji\Downloads\Compressed\云雨殇歌fans抢先体验\云雨殇歌Onlyfans版V0.1.23
+- 内容: 568 个文件 / 346.8 MB，只有:
+  * 赞助版安装教程.png
+  * Modules\zCENaoxiaoqiSponsor-crypt\SubModule.xml、Events\fadianRandomEventsFemale.xml、
+    ModuleData\NXQ_heros.xml、ModuleData\zanzhubanNPC.xml、语言 XML
+  * Modules\zCENaoxiaoqiSponsor-crypt\Images\ 下 561 张 png (事件 CG / SFW / NSFW / RandomNV 等)
+- 里面没有任何 UI_loading/loading_xx 图片，也没有 AssetPackages/pack0.tpac 或 GUI 覆盖文件。
+- 与 public-main 下的同名备份逐文件一致（568 文件 / 346.8 MB）。
+
+二、mod 的 Loading 过场图片实际在哪里?
+- 在 Steam 创意工坊订阅的 zCENaoxiaoqi 模块里:
+  E:\SteamLibrary\steamapps\workshop\content\261550\3639949481\AssetPackages\pack0.tpac
+  (20,631,519 字节, SHA256 B51525AFEE90CE2B870EEACD93E7FB09EE923FF50780FC2325F311689A098667)
+- 该 pack0.tpac 内含 13 张真实 DXT5 贴图 (全部 DXT5, 非占位):
+    UI_loading_1, UI_loading_2, UI_loading_3, UI_loading_4, UI_loading_5, UI_loading_6,
+    UI_loading_7, UI_loading_8, UI_loading_9, UI_loading_10, UI_loading_11, UI_loading_12,
+    loadingscreen_texture_1
+  源路径均为 $BASE/Modules/zCENaoxiaoqi/AssetSources/UI_loading_*.png。
+- 原版本地 Modules\zCENaoxiaoqi（来自公众版 V0.1.26）没有 AssetPackages 目录，所以游戏启动时
+  只加载了后者的 Events/Images，没有加载这 13 张 UI_loading 覆盖贴图；而创意工坊模块因与本地模块
+  同 Id (zCENaoxiaoqi)，在我们的启动列表中没有被激活，所以你在游戏里看不到 mod 的加载图。
+- 额外检查: 旧备份 Fans-main\云雨殇歌公众版V0.1.19 中也没有 UI_loading 贴图/AssetPackages；
+  只有创意工坊 3639949481 带有此加载图包。
+
+三、已执行修复
+1. 复制工坊 pack0.tpac 到本地激活模块:
+   e:\SteamLibrary\steamapps\common\Mount & Blade II Bannerlord\Modules\zCENaoxiaoqi\AssetPackages\pack0.tpac
+   并同步到本地镜像:
+   D:\wode\playtest\Modules_local\zCENaoxiaoqi\AssetPackages\pack0.tpac
+   备份留存:
+   D:\wode\backup\zCENaoxiaoqi_workshop_loading_pack0.tpac
+   三处 SHA256 完全一致 (B51525AF...)。
+2. 实测启动 (PID 47892, 日志 rgl_log_47892.txt) 已确认:
+   [04:51:17.668] Loading packages $BASE/Modules/zCENaoxiaoqi/AssetPackages...
+   [04:51:17.669] Overriding item ui_loading_1
+   ... 一直到 ui_loading_12 全部 Overriding item ui_loading_12
+   即 12 张原版加载图已被 mod 的 UI_loading_1~12 覆盖，下次进入游戏加载界面会显示 mod 图片。
+   测试进程 47892 已结束，无残留 Bannerlord 进程。
+3. 说明: 这个 pack0.tpac 是原版格式的独立 TPAC，不依赖服务器或激活程序；launch 脚本无需更改。

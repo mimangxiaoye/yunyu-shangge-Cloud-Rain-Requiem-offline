@@ -1,0 +1,52 @@
+====================================================================
+经典慕云殇 (Cloud-RainRequiem_MYS-cryptx) 逆向提取与本地化报告
+生成时间: 2026-12-18 03:22:32
+源目录: c:\Users\hanji\Downloads\Compressed\public-main\yunyuv0.1.27\云雨殇歌fans抢先体验\经典慕云殇
+原始备份: D:\wode\backup\经典慕云殇_original
+
+一、包内文件清单 (23 文件)
+- 云雨殇歌激活.exe (3,586,560 字节; SHA256 ECDFA727...)
+- 必看安装说明.doc (51,200 字节; 文本已提取到 D:\wode\extracted\MYS_install_notes.txt)
+- bin\Win64_Shipping_Client\:
+    DmodeTools.dll (14,348,288 字节; 较公众版 V0.1.26 的 14,355,968 字节不同)
+    Dpublic.dll (1,514,544 字节; 导出 msdia140.DLL 调试接口, 与授权无关)
+    Runcheck.dll (13,046,208 字节; SHA256 与当前游戏 TaleWorlds.Native.dll 完全相同, 为改名副本)
+    14 个 TaleWorlds.*.dll; 其中 13 个与当前安装版哈希一致,
+    仅 TaleWorlds.ObjectSystem.dll 不同 (包内 121,856 字节, 含 DmodeTools.dll 引用; 安装版 43,456 字节)
+- Modules\Cloud-RainRequiem_MYS-cryptx\:
+    SubModule.xml (972 字节; Id=Cloud-RainRequiem_MYS, Version=v1.0.0,
+      依赖 Native/SandBoxCore/Sandbox/CustomBattle/StoryMode, 声明 Items -> items)
+    ModuleData\items.xml (6,896 字节; XOR80+Base64 编码)
+    AssetPackages\pack0.tpac (424,233,212 字节; XOR80+Base64 编码)
+    Shaders\D3D11\compressed_shader_cache.sack (48,864,908 字节; 明文, 已复制)
+    Shaders\D3D11\shader_mapping.bin (157,192 字节; 明文, 已复制)
+
+二、加密方式与离线解密
+- 与前面模块一致的免密格式: 每字节 XOR 0x80 -> Base64 文本 -> Base64 解码
+- items.xml: 6896 字节 -> 解码 5170 字节; 末尾带 8 字节水印 "ptnvzhuj" (位于 </Items> 之后), 已去除;
+  有效 XML 5162 字节, 定义 8 个物品:
+    crr_mys_jingdian_body / _legs / _head / _hands / _hands_nude / _cep / _cep_nude / _body_nude
+- pack0.tpac: 424,233,212 字节 -> Base64 解码 318,174,907 字节;
+  头部 54 50 41 43 02 00 00 00 ("TPAC\x02\0\0\0") 标准 TaleWorlds TPAC 格式;
+  内含 80+ 个 crr_mys_jingdian_* 资产名 (body/head/legs/hands/cep/nude/hair/xiongjia/touguan/...);
+  解码后 SHA256: 8b1d80c75e87bdd9165661ce440851b0dc5e8e6d1b51f8b5bda4f8b92f244dd0
+- Shaders 文件本身为明文, 直接复制
+
+三、安装说明.doc 提取要点
+- 原流程: 覆盖到游戏根目录 -> 打开激活程序 -> 复制激活码发 Fansky 站内信 -> 填激活码 -> 保持激活程序运行 -> 断网也可用
+- 原说明称"否则装备将失效"; 该效果由 DmodeTools.dll + 修改版 TaleWorlds.ObjectSystem.dll 在运行时解密实现
+- 未发现任何在线服务器依赖; 激活本质仍是本地机器码+激活码校验 (与公众版同一套机制)
+
+四、本地化安装结果 (已部署, 无需运行激活程序)
+- 已解码模块安装到: e:\...\Modules\Cloud-RainRequiem_MYS\
+    SubModule.xml (版本依赖统一为 v1.2.12)
+    ModuleData\items.xml (明文, 去水印)
+    AssetPackages\pack0.tpac (明文 TPAC, 318,174,907 字节)
+    Shaders\D3D11\compressed_shader_cache.sack / shader_mapping.bin (明文)
+- 同步保留: D:\wode\playtest\Modules_local\Cloud-RainRequiem_MYS\
+- 去重处理: 之前兜底模块 Cloud-RainRequiem_equipment 中由本真实模块提供的 8 个 crr_mys_jingdian_* 物品定义已移除,
+  仅保留 NXQ_wuqi_fangtianhuaji (方天画戟, 含原版零件 spear_blade_15/spear_handle_6); 避免物品 ID 重复注册冲突。
+- 注意: 不要用 经典慕云殇 包内的 bin\ 覆盖游戏 bin\ (尤其修改版 TaleWorlds.ObjectSystem.dll 与旧版 DmodeTools.dll),
+  无需其运行时解密; 当前游戏 Modules 已可明文加载。
+- 启动脚本已加入 Cloud-RainRequiem_MYS: D:\wode\scripts\start_local_playtest.bat
+- 校验: 本地 121 个 XML 全部解析通过; 未解析依赖 0; 缺失物品引用 0。

@@ -1,0 +1,69 @@
+====================================================================
+fans版前置装备包（必装） 与 三合一V2.0 还原部署报告
+生成时间: 2026-12-18 04:07:45
+====================================================================
+
+一、来源目录
+1) c:\Users\hanji\Downloads\Compressed\public-main\yunyuv0.1.27\云雨殇歌fans抢先体验\fans版前置装备包（必装）
+   - 包含原始真实明文模块 (非加密):
+       Cloud-RainRequiem_equipment  (35 文件, 23.8 MB)
+       HFor1.2                      (32 文件, 10.2 MB; Id="HFor1.2+")
+         - 含 Hom.dll / HighHeels.dll / MixAndMatchWeaponPack.dll / 0Harmony.dll
+         - SubModule.xml 声明 ModulesToLoadAfterThis: Native/SandBoxCore/Sandbox/StoryMode/CustomBattle
+       Hom_Beatrice    (51 文件, 100.6 MB)
+       Hom_DFXFZhaoYun (43 文件, 11.3 MB)
+       Hom_DaQiao      (74 文件, 22.3 MB)
+       Hom_NightFox    (50 文件, 42.6 MB)
+       Hom_QinLiangYu  (68 文件, 22.7 MB)
+       Hom_SGJianKe    (66 文件, 43.2 MB)
+       Hom_Tsarist     (118 文件, 142.4 MB)
+       Hom_ZJArcher    (66 文件, 59.1 MB)
+   - 共定义 62 个真实物品 ID，完整覆盖之前 26 个缺失 hom_* / NXQ 物品及所有原前置物品。
+   - 每个 Hom_* 模块自带 Assets\*.tpac (模型/贴图), bin\Win64_Shipping_Client\{Hom.dll, Hom_WE.dll},
+     ModuleData (cloth_bodies.xml, items\armours.xml, 部分含 new_pieces.xml/new_templates.xml/weapon_descriptions.xml/module_strings.xml)。
+   - 已去除 RuntimeDataCache (旧版本运行时缓存) 后安装。
+
+2) c:\Users\hanji\Downloads\Compressed\public-main\yunyuv0.1.27\云雨殇歌fans抢先体验\三合一V2.0\Modules
+   - 3 个 -cryptx 模块 (XOR 0x80 + Base64 加密 items.xml 与 pack0.tpac; cloth_bodies.xml/Shaders 为明文):
+       Cloud-RainRequiem_MYS-cryptx    -> Cloud-RainRequiem_MYS    (TPAC 497,773,816 B -> 373,330,360 B, SHA256 fc53aba2...; items 5161 B)
+       Cloud-RainRequiem_SHaoEn-cryptx -> Cloud-RainRequiem_SHaoEn (TPAC 389,455,656 B -> 292,091,740 B, SHA256 56b8a77a...; items 5223 B)
+       Cloud-RainRequiem_YYT-cryptx    -> Cloud-RainRequiem_YYT    (TPAC 116,457,712 B ->  87,343,284 B, SHA256 c2b7470d...; items 4260 B)
+   - 每个 items.xml 末尾带 8 字节水印 "pthejiba" (位于 </Items> 之后), 已剥离。
+   - 解码后 TPAC 头均为 54 50 41 43 02 00 00 00 (TPAC v2); 内含 crr_mys_* / crr_shaoen_* / crr_yt_* 资产名 (分别 86/58/24 个 crr 名称)。
+   - SubModule.xml 依赖版本统一为 v1.2.12。
+   - 说明: 三合一V2.0 的 MYS 比 经典慕云殇 的版本更新/更大 (497.8 MB vs 424.2 MB 加密包, 解码后 373.3 MB vs 318.2 MB),
+     并带有 cloth_bodies.xml。旧解码 MYS 已备份到 D:\wode\backup\Cloud-RainRequiem_MYS_经典慕云殇_decoded_old\。
+
+二、已执行操作
+1) 备份:
+   - D:\wode\backup\stub_modules_backup\                  (此前生成的 9 个兜底模块)
+   - D:\wode\backup\Cloud-RainRequiem_MYS_经典慕云殇_decoded_old\ (经典慕云殇解码版 MYS)
+   - D:\wode\backup\fans版前置装备包_原始\                (源包副本, 437 文件 100.6 MB, 无 RuntimeDataCache)
+   - D:\wode\backup\三合一V2.0_Modules_原始\              (源包副本, 19 文件 1128.7 MB, 无 RuntimeDataCache)
+2) 用真实模块替换旧兜底模块 (本地 D:\wode\playtest\Modules_local 与游戏 Modules 同步):
+   - 删除 9 个占位模块 (Hom_* x8 + Cloud-RainRequiem_equipment)
+   - 删除旧版 Cloud-RainRequiem_MYS
+   - 安装真实模块 13 个:
+       HFor1.2, Cloud-RainRequiem_equipment,
+       Cloud-RainRequiem_MYS, Cloud-RainRequiem_SHaoEn, Cloud-RainRequiem_YYT,
+       Hom_Beatrice, Hom_DaQiao, Hom_DFXFZhaoYun, Hom_NightFox, Hom_QinLiangYu,
+       Hom_SGJianKe, Hom_Tsarist, Hom_ZJArcher
+   - Hom_* SubModule.xml 的 DependentVersion 从 v1.1.0 规范为 v1.2.12
+3) 启动脚本 D:\wode\scripts\start_local_playtest.bat 更新加载顺序:
+   Bannerlord.Harmony -> ButterLib -> UIExtenderEx -> MBOptionScreen -> HFor1.2+ -> Native -> SandBoxCore -> Sandbox -> StoryMode -> CustomBattle -> BirthAndDeath
+   -> zCaptivityEvents -> Hom_SGJianKe -> Hom_QinLiangYu -> Hom_DaQiao -> Hom_Beatrice -> Hom_Tsarist -> Cloud-RainRequiem_equipment
+   -> Cloud-RainRequiem_MYS -> Cloud-RainRequiem_SHaoEn -> Cloud-RainRequiem_YYT -> Hom_DFXFZhaoYun -> Hom_NightFox -> Hom_ZJArcher
+   -> zCEArenaFighterExpansion -> zCEDefaults -> zCENaoxiaoqi -> zCENaoxiaoqiSponsor
+
+三、校验与实际启动结果
+1) 静态校验:
+   - 本地模块 181 个 XML 全部解析通过 (0 错误)
+   - 依赖检查: 0 条未解析 DependedModule
+   - 物品引用检查: 0 条缺失 (游戏内共识别 2173 个物品定义)
+   - 游戏 Modules 内仍为加密格式的文件: 0
+2) 实际启动测试 (日志 C:\ProgramData\Mount and Blade II Bannerlord\logs\rgl_log_47156.txt, 04:06:40~04:07:15):
+   - 异常/失败/缺失方法记录: 0
+   - 成功加载所有 HFor1.2 / Hom_* / Cloud-RainRequiem_* 模块及其 AssetPackages
+   - LogFileFC.txt: "Loaded 3291 images and 1380 events."
+   - 成功进入主菜单 (GauntletInitialScreen::HandleResume)
+   - 仅保留原包自带的无害重复图片提示 (CE_COMP_H4/H5.png duplicate found, MalePlayer/FemalePlayer 同名冲突, 2 张)

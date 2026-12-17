@@ -1,0 +1,16 @@
+built: 2026-12-18 03:13:35.047633
+base original modules restored: ['zCEArenaFighterExpansion', 'zCEDefaults', 'zCENaoxiaoqi', 'zCENaoxiaoqiSponsor']
+local fallback modules added: ['Hom_SGJianKe', 'Hom_QinLiangYu', 'Hom_DaQiao', 'Hom_Beatrice', 'Hom_Tsarist', 'Cloud-RainRequiem_equipment', 'Hom_DFXFZhaoYun', 'Hom_NightFox', 'Hom_ZJArcher']
+generated item defs: 31
+  Hom_SGJianKe: ['Hom_sgjinake', 'Hom_sgjinake1', 'hom_sgjianke_head']
+  Hom_QinLiangYu: ['hom_qinliangyu_capes', 'hom_qinliangyu_head', 'hom_qinliangyu_body', 'hom_qinliangyu_hands', 'hom_qinliangyu_legs']
+  Hom_DaQiao: ['hom_daqiao_capes', 'hom_daqiao_head']
+  Hom_Beatrice: ['hom_beatrice_cloth', 'hom_beatrice_body']
+  Hom_Tsarist: ['hom_tsarist_horse']
+  Cloud-RainRequiem_equipment: ['crr_mys_jingdian_body', 'crr_mys_jingdian_cep', 'crr_mys_jingdian_hands', 'crr_mys_jingdian_head', 'crr_mys_jingdian_legs', 'NXQ_wuqi_fangtianhuaji']
+  Hom_DFXFZhaoYun: ['hom_dfxfzhaoyun_capes', 'hom_dfxfzhaoyun_body', 'hom_dfxfzhaoyun_hands1', 'hom_dfxfzhaoyun_legs']
+  Hom_NightFox: ['hom_nightfox_head', 'hom_nightfox_body']
+  Hom_ZJArcher: ['hom_zhanjibower_shortbow', 'hom_zhanjibower_arrow', 'hom_zhanjibower_capes', 'hom_zhanjibower_body', 'hom_zhanjibower_hands', 'hom_zhanjibower_shoes']
+xml validated: 118, bad: 0
+missing item refs: 0
+unresolved deps: 0

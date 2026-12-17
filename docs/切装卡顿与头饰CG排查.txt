@@ -1,0 +1,75 @@
+云雨殇歌 切装卡顿/游戏卡死 与 头饰/CG排查报告
+生成时间: 2026-12-18 04:44:45
+
+一、切装爆卡与卡死原因(rgl_log_42328.txt)
+1. 你这次运行 PID 42328 (04:27:15 启动) 停在 GauntletInventoryScreen 背包界面，在
+   hom_qinliangyu_* (慕云殇套) 与 crr_mys_jingdian_* (经典慕云殇套) 之间切换装备：
+   - 04:29:11 TransferItem 慕云殇的妆容 From PlayerInventory To Equipment
+   - 04:29:14 TransferItem [云雨殇歌]经典慕云殇_妆容 From PlayerInventory To Equipment
+     同时 TransferItem 慕云殇的妆容 From Equipment To PlayerInventory
+   - 04:31:02 TransferItem [云雨殇歌]经典慕云殇_妆容 From Equipment To PlayerInventory
+2. 04:29:11~04:30:54 日志出现 278 条 Missing shader from sack 与 472 条 compile_shader
+   (pbr_metallic 380 条, pbr_metallic_constant_output 18, faceshader_high_* 44, 其他 30)，
+   引擎在 CPU 上即时编译 D3D11 着色器变体，期间帧率暴跌、输入无响应约 100 秒。
+   这不是缺文件/服务器依赖/激活器问题，也不像上次那样是 GPU 掉驱动：
+   本次 Windows 事件日志无 nvlddmkm/Display TDR 记录，rgl_log_42328.txt 无 ERROR/异常。
+3. 编译完成后引擎已在 04:30:50~04:30:56 把新着色器缓存写到
+   C:\ProgramData\Mount and Blade II Bannerlord\Shaders\CoreShaders\D3D11\
+   (*.sacx 共 239 个、约 11.62 MB，并更新 shader_mapping.bin)，下次启动会复用，不应再 repeats 这 472 条编译。
+   但仍建议：切换装备时不要连续快速点击/悬停；首次加载 8K/4K 贴图(说明文档已写明首次进战场较慢)会有卡顿。
+4. 04:31:07 窗口失焦 48.6 秒(切到聊天窗口)，04:31:55 回游戏后悬停渲染两套装备模型；
+   日志最后一条为 04:32:05.627 Render Requested: hom_qinliangyu_capes，随后被本工具 WMI 结束进程。
+   已确认当前无残留 Bannerlord.exe 进程，游戏已关闭，可直接重新启动。
+
+二、头饰问题核查
+1. 全模块逐项核对 item mesh -> geo tpac -> mtl -> 纹理资产 GUID/RDC:
+   - 唯一完全没有几何网格(mesh 在任何 tpac 都不存在)的物品只有 2 个:
+     * hom_qinliangyu_capes 名称「慕云殇的隐形披风」(Type=HeadArmor, 装在头部槽)
+       定义在 Modules\Hom_QinLiangYu\ModuleData\items\armours.xml
+     * hom_daqiao_capes 名称「雨棠隐形披风」(Type=HeadArmor, 头部槽)
+       定义在 Modules\Hom_DaQiao\ModuleData\items\armours.xml
+     它们是作者有意做的「隐形」占位头部件(用 covers_head/hair_cover_type 隐藏原生头部/头发，
+     名称本身写明隐形披风)，所以背包/预览里显示为空白属于作者设计，不是缺资源。
+   - 其余全部头饰/面具/皇冠/羽翼/九尾/披风/发饰物品的 mesh 均在对应 geo.tpac 或 pack0.tpac 中存在，
+     引用的材质与纹理 GUID 均能解析到对应 _tex.tpac / RDC。
+   - 云雨殇歌三合一 pack0.tpac 中 crr_mys_jingdian_head / crr_shaoen_jingdian_head / crr_yt_jingdian_head
+     的网格与材质 crr_mys_jingdian_touhuan_baoshi 存在，对应 RuntimeDataCache:
+     MYS 76045254-EF40-4D7E-A32B-E46581041E1F.rdc (2576 B) 等 62 个;
+     SHaoEn 253F9956-... (1384 B) 等 44 个; YYT FB9BA781-... (1964 B) 等 17 个，均已安装。
+   - 发现并修复一个遗漏: Hom_ZJArcher\Assets\hom_capes1_geo.tpac (82124 B, GUID 011CE856-CF08-4951-B6C8-7ADF60397E9A)
+     在 source 包里缺少同名 .rdc；其余 7 个 Hom_* 都有且 MD5 完全相同(e03322830395d173dd1ddf7f177dc6f7)。
+     已从 Hom_Tsarist 复制到 Hom_ZJArcher\RuntimeDataCache，并在 D:\wode\playtest\Modules_local 与游戏 Modules 两处补齐(现 15 个 rdc)。
+
+三、过场CG / 替换游戏图片排查
+1. 所有 mod CG 图片完整存在:
+   - 总共 3295 张 png/jpg(3291 个唯一文件名):
+     zCENaoxiaoqi 1979, zCENaoxiaoqiSponsor 560, zCEDefaults 526, zCEArenaFighterExpansion 50, zCaptivityEvents 180。
+     与 source 原加密包解密产物及 Onlyfans 包对比无缺图。
+   - 动态 CG 序列: zCENaoxiaoqi/Images/female/NSFW/CG/ 下
+     DCG_houru_(20帧), DCG_koujiao(32帧), yunshang_jiao(110帧);
+     zCENaoxiaoqi/Images/female/NSFW/JY/DCG/ 下 7 组(JY_R_F_XY_yt* 共约 1320 帧)。
+     事件 XML 中 30 段 <BackgroundAnimation>、2416 帧引用全部能在本地 Images 找到，0 缺失。
+   - 事件静态背景 <BackgroundName> 3576 处引用中 3545 处存在；31 处无同名文件(如 FightingPit1 应为 FightingPit01,
+     JS_NS_CF_32, YT_R_F_sh_31 等)，原始 public 加密包同样没有，属作者包内缺口/笔误，不是服务器资源。
+   - 以上 CG 是事件/背景面板的 CG(含动态 CG 过场)，不是游戏 Loading 过场图片。
+2. 游戏加载界面(Loading)图片来源:
+   - 原版加载图定义在 Modules/Native/GUI/NativeSpriteData.xml 的 ui_loading 分类，共 12 张 1920x1080
+     loading_01~loading_12，实际资源在 Native/AssetPackages/core.tpac 与 gauntlet_ui.tpac 内。
+   - 逐文件扫描所有 source/mod 模块: 无任何模块提供 ui_loading / loading_01..12 的 GUI/SpriteData 覆盖，
+     也没有 loading/splash 命名的自定义图片；Native/splash.bmp 为原版 1920x1080。
+   - HFor1.2\bin\Win64_Shipping_Client\Hom.dll 内确实有类 LoadingScreenPatches 与 HarmonyPatch
+     [HarmonyPatch(typeof(LoadingWindowViewModel), "Update")] (PostFix2)，但其字段为
+     initialShaderCompilations / random / stopwatch / currentRandomText / TextChangeIntervalInSeconds，
+     并调用 set_DescriptionText / ModifyBrushValue / loadingWindowXmlPath，作用是轮换/修改加载界面的
+     说明文字(提示文本)，不是替换 CG 图片。
+   - 原版视频还在: Native/Videos/TWLogo_and_Partners.* 与 SandBox/Videos/CampaignIntro/campaign_intro.*、
+     CampaignOutro/*；实际启动日志里播放的就是这两个原版过场。
+3. 结论: 备份包(public-main 与 fans 包)中不存在「CG 替换游戏 Loading 图片」的模块或图片；
+   你记得的过场 CG 应是事件动态 CG(全部在 zCENaoxiaoqi/Images/... 下，完整)或另一个未包含在备份中的加载图替换包。
+   服务器跑路没有造成任何 CG 缺失。若需要，可用现有 CG 图另行制作 ui_loading 替换包(不需要服务器)。
+
+四、本次工具操作
+- 已通过 WMI Terminate 结束卡住的 Bannerlord 进程 PID 42328 (ReturnValue 0)，当前无 Bannerlord 残留进程。
+- 已补齐 Hom_ZJArcher 缺失的 011CE856 RDC (两处)。
+- 实测日志: C:\ProgramData\Mount and Blade II Bannerlord\logs\rgl_log_42328.txt
+- 相关分析文件: D:\wode\playtest\3in1_rdc_map.txt, D:\wode\playtest\head_mesh_check.txt, D:\wode\playtest\hom_items_events.txt

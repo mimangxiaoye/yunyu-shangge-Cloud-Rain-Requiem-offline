@@ -1,0 +1,50 @@
+# 云雨殇歌 Bannerlord MOD 离线本地化工具链
+
+本仓库是《云雨殇歌》骑马与砍杀2（Bannerlord）MOD 的**离线本地化迁移工具链与排查记录**，用于在原激活服务器/授权服务不可用后，将本地购买/备份的 MOD 包还原为可直接在单机模式下加载的明文模块。
+
+> 说明：本仓库只包含解密/构建/校验/安装脚本与排查文档，**不包含**原 MOD 的模型贴图、CG/NSFW 图片、商业 DLL/EXE 或任何授权文件；这些素材请使用你本地合法备份的原包，按本文流程自行生成。脚本中的路径为作者本机示例路径，运行时请改成你的实际目录。
+
+## 背景与原理
+
+- `云雨殇歌激活.exe` 是本地 ImGui 授权壳，调用 `DmodeTools.dll` 的 `VerifyActivateLicense` 校验激活码、`HandleModsFile` 处理 `-crypt` 模块。程序无 WinHTTP/WinInet/WS2_32 网络导入，唯一 URL 为作者主页；不存在远程资源服务器依赖。
+- `-crypt` / `-cryptx` 模块使用固定变换：每字节 XOR `0x80` 后做 Base64；`items.xml` 与 `pack0.tpac` 解码后可能带 8 字节水印（如 `pthejiba`），需要截掉。无需密钥、激活码或运行激活器。
+- `fans版前置装备包（必装）` 中 8 个 `Hom_*` 模块的 `Assets\*\*_tex.tpac` 只有 487~522 字节，仅包含 TPAC 头 + GUID + 指向 `AssetSources\...png` 的路径字符串，**没有像素数据**；真正的 DXT 纹理在模块自己的 `RuntimeDataCache\<GUID>.rdc`（`RDC0` 格式）中，按 TPAC 头第 8 字节起的 16 字节 GUID 对应。安装模块时如果丢弃 `RuntimeDataCache`，游戏里模型就会变透明/空气。
+- `三合一V2.0`（MYS/SHaoEn/YYT）的 `pack0.tpac` 自身含完整纹理/网格，但其 `RuntimeDataCache` 与 `Show`/着色器缓存也应一并保留。
+- 游戏 Loading 过场图来自创意工坊 `zCENaoxiaoqi`（ID 3639949481）的 `AssetPackages\pack0.tpac`，里面是 13 张真实 DXT5 贴图：`UI_loading_1`~`UI_loading_12` 与 `loadingscreen_texture_1`。本地 `V0.1.26` 的 `zCENaoxiaoqi` 没有 `AssetPackages` 目录，所以不会显示 mod 加载图；把该 `pack0.tpac` 复制到 `Modules\zCENaoxiaoqi\AssetPackages\pack0.tpac` 即可覆盖原版 `ui_loading_1~12`。
+
+## 推荐流程
+
+1. 备份原始游戏 `Modules` 与 `bin\Win64_Shipping_Client`。
+2. 运行 `scripts/decrypt_fast.py` 解码 `-crypt` 模块（`zCEArenaFighterExpansion` / `zCEDefaults` / `zCENaoxiaoqi` / `zCENaoxiaoqiSponsor`）。
+3. 运行 `scripts/build_real_prereqs_3in1.py` 安装 `fans版前置装备包` 并解码 `三合一V2.0` 三个模块（注意不要跳过 `RuntimeDataCache`）。
+4. 运行 `scripts/install_runtime_cache.py` 把源包中的 `RuntimeDataCache` 恢复到每个模块。
+5. 运行 `scripts/install_runtime_cache.py` 的检查逻辑/`scripts/validate_rdc_mapping.py` 确认 TPAC 与 RDC GUID 一一对应。
+6. 将 `经典慕云殇\bin\Win64_Shipping_Client` 中改造版 `TaleWorlds.ObjectSystem.dll` 与配套 `DmodeTools.dll` 复制到游戏 `bin\Win64_Shipping_Client`（原版备份见 `D:\wode\backup\bin_original`），用于兼容 `MBObjectBase.HandleModsFile`。
+7. 从创意工坊 `261550/3639949481/AssetPackages/pack0.tpac` 复制到 `Modules\zCENaoxiaoqi\AssetPackages\pack0.tpac`。
+8. 使用 `scripts/start_local_playtest.bat` 启动游戏（不要运行 `云雨殇歌激活.exe`）。
+
+## 脚本清单
+
+| 脚本 | 用途 |
+|---|---|
+| `scripts/decrypt_fast.py` | `-crypt` 模块 XOR 0x80 + Base64 解码 |
+| `scripts/build_real_prereqs_3in1.py` | 安装真实前置包并解码 `-cryptx` 三合一模块 |
+| `scripts/install_runtime_cache.py` | 恢复所有模块 `RuntimeDataCache` |
+| `scripts/validate_rdc_mapping.py` | 校验 TPAC GUID 与 RDC 文件对应 |
+| `scripts/check_event_backgrounds.py` | 校验事件静态/动态背景 CG 引用 |
+| `scripts/check_head_meshes.py` | 校验头饰/披风物品 mesh 与 TPAC |
+| `scripts/validate_real_mods.py` | 校验 XML/依赖/物品引用 |
+| `scripts/start_local_playtest.bat` | 离线启动 Bannerlord 的模块加载顺序 |
+| 其余 `scripts/*` | 构建、检查、报告与日志落盘辅助脚本 |
+
+## 已记录的问题与结论
+
+- 模型只剩“经典慕云殇”可见：缺少各模块 `RuntimeDataCache\*.rdc`；恢复后全部 8 个 `Hom_*` 与三合一模块正常显示。详见 `docs/CG与加载过场排查报告.txt`。
+- 切换「云雨殇歌 / 经典慕云殇」装备爆卡约 100 秒：背包切换触发了 278 条 `Missing shader from sack` 与 472 次 `compile_shader`（`pbr_metallic` 等变体），CPU 即时编译 D3D11 着色器。编译缓存写入 `ProgramData\Mount and Blade II Bannerlord\Shaders\CoreShaders\D3D11`（239 个 `.sacx`，11.62MB）后后续启动复用；不是缺文件或服务器问题。详见 `docs/切装卡顿与头饰CG排查.txt`。
+- 头饰空白：只有 `hom_qinliangyu_capes`「慕云殇的隐形披风」与 `hom_daqiao_capes`「雨棠隐形披风」在作者包中本就是无网格的隐形头部占位件；其余头饰/面具/皇冠/羽翼/九尾等资源齐全。
+- 游戏 Loading 图：只有创意工坊 `zCENaoxiaoqi` 的 `pack0.tpac` 提供 `UI_loading_1~12`；Onlyfans 备份目录只有 CG 图片。详见 `docs/Loading过场图来源与修复.txt`。
+- 事件 CG：mod 全部 3295 张图片、30 段动态 CG（2416 帧）均在 `zCENaoxiaoqi\Images` 等目录本地存在；31 处静态背景名为作者公开包内笔误/缺口（如 `FightingPit1` vs `FightingPit01`）。
+
+## 许可
+
+工具脚本与文档采用 MIT License。原 MOD 素材、CG 图片与商业二进制版权归原作者所有，本仓库不包含这些内容。

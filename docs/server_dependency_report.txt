@@ -1,0 +1,135 @@
+====================================================================
+云雨殇歌 本地化游玩测试报告 (D:\wode\playtest\server_dependency_report.txt)
+生成时间: 2026-12-18 03:07:24
+====================================================================
+
+一、结论: 不存在远程服务器依赖，可直接本地离线游玩测试
+
+1) 云雨殇歌激活.exe (3,624,448 字节, SHA256 BAD7F1DD...)
+   - 导入 DLL: KERNEL32 / USER32 / GDI32 / SHELL32 / d3d11 / D3DCOMPILER_47 / IMM32 / MSVCP140 / VCRUNTIME140 / ntdll / shcore / xinput
+   - 无 WinHTTP / WinInet / WS2_32 / Socket 等任何网络导入
+   - 程序内唯一外部 URL: https://fansky.net/mrkunkun (UI 按钮超链接, ShellExecute open) 与 ImGui GitHub FAQ
+   - 逻辑: 调用 DmodeTools.dll 的 InitializationFile / MachineUUIDtoGUI / VerifyActivateLicense / EncryptAllModfiles / GenerateActivationCode / AutoCryptTPACFile
+
+2) DmodeTools.dll (14,355,968 字节, NativeAOT .NET + 保护壳)
+   - 导入 DLL: ADVAPI32 / bcrypt / KERNEL32 / ole32 / USER32 / api-ms-win-crt-*
+   - 无 WS2_32 / WinHttp / WinInet / curl 等网络导入
+   - 内存解包镜像 (D:\wode\extracted\DmodeTools_unpacked\memory_image.bin) 搜索:
+       无 http:// / https:// / WinHttp / ws2_32 / Socket 业务调用
+   - 授权校验为本地机器绑定算法:
+       MachineUUIDtoGUI: 读取注册表 HKLM\SOFTWARE\Microsoft\Cryptography\MachineGuid
+       VerifyActivateLicense: 本地 bcrypt 哈希 + 激活码比对 (输入 24 字节结构体解码)
+       HandleModsFile: 正则 Modules[\\/](.*?)-crypt / -crypt，处理 Events、ModuleData 下 .xml/.png/.tga
+       AutoCryptTPACFile / DecryptTPACFile: 仅处理 .tpac (AssetPackages) 本地文件
+   - 未发现任何远程校验、心跳、在线激活请求
+
+3) CaptivityEvents.dll (1,329,664 字节, .NET 程序集)
+   - 无 System.Net / WebClient / HttpWebRequest / HttpClient / Socket / TcpClient / WebSocket 引用
+   - 仅含 System.Security.Cryptography.AesCryptoServiceProvider / RijndaelManaged / MD5CryptoServiceProvider
+     用于存档或事件数据本地加解密，与服务器无关
+   - 外部 URL 仅存在于 ModuleStrings.xml 文本提示 (www.fansky.net/MrKunkun)
+
+4) bin\Win64_Shipping_Client\detect.dll (2,653,696 字节)
+   - NetEase UniSDK 网络探测库 (含 curl / WS2_32 / 指向 google/facebook/bing/sogou/360/baidu / *.nie.netease.com)
+   - 用于官方启动器/遥测连通性探测，与云雨殇歌 MOD 激活无关，物理隔离可忽略
+
+二、为什么之前不能直接玩 / 真正的阻碍
+
+1) -crypt 目录需要 DmodeTools 运行时解密
+   - 游戏加载到的 4 个模块目录名带 -crypt，XML/PNG/OGG 内容均为 (XOR 0x80 + Base64) 编码
+   - 正常需要通过 云雨殇歌激活.exe 初始化 DmodeTools.dll 在内存中解密
+   - 现已离线全量解码为明文模块 (3220 文件, 1260.8 MB)，无需运行激活程序
+
+2) 缺失外部依赖模块 (不是服务器问题，是缺失本地 MOD 文件)
+   - zCENaoxiaoqi SubModule.xml 依赖:
+       Hom_SGJianKe, Hom_QinLiangYu, Hom_DaQiao, Hom_Beatrice, Hom_Tsarist,
+       Cloud-RainRequiem_equipment
+   - zCENaoxiaoqiSponsor SubModule.xml 依赖:
+       Hom_DFXFZhaoYun, Hom_NightFox, Hom_ZJArcher
+   - 当前游戏 Modules、Steam Workshop 与下载压缩包中均未找到上述 Hom_* / Cloud-RainRequiem_equipment 模块
+   - 对应 NPC XML (xinzengNPC_teshu.xml / zanzhubanNPC.xml) 中有 24 个 hom_* 装备物品 ID 在基础游戏中不存在
+   - 已在本地游玩版本中移除这些缺失依赖声明，并将 24 个 hom_* 装备映射替换为原版物品 (共替换 65 处装备引用)
+
+3) 之前的加载异常 (CaptivityEvents 版本兼容)
+   - 2026-12-18 00:36 日志: ReflectionTypeLoadException:
+       Method 'CanPlayerTakeQuestConditions' in type 'CEWhereAreMyThingsIssue' ... does not have an implementation
+   - 该日志产生于 00:36，而 Steam 于 00:53 自动更新了游戏 (bin 下 dll 时间 00:38~00:51，appmanifest LastUpdated 00:53:14)
+   - 更新后的当前 TaleWorlds.CampaignSystem.dll 中 IssueBase.CanPlayerTakeQuestConditions 签名:
+       protected abstract bool CanPlayerTakeQuestConditions(Hero issueGiver, out PreconditionFlags flag, out Hero relationHero, out SkillObject skill)
+     与 CaptivityEvents.dll (v1.0.2.4) IL 中 CEWhereAreMyThingsIssue 的 override 签名一致
+   - 若更新后启动仍报该异常: 说明仍需针对 1.2.12 重新编译 CaptivityEvents.dll 或回退到匹配的 CaptivityEvents 版本
+     (无法从远程服务器获取新版本；可基于现有反编译/源码修复)
+
+三、本地化处理成果 (均已保存到 D:\wode)
+
+1) 解码后的原始模块备份: D:\wode\extracted\Modules_decrypted\
+   zCEArenaFighterExpansion / zCEDefaults / zCENaoxiaoqi / zCENaoxiaoqiSponsor
+
+2) 本地可游玩模块: D:\wode\playtest\Modules_local\
+   - 已修复 SubModule.xml: 移除 9 个缺失依赖声明; zCaptivityEvents DependentVersion 统一为 v1.2.12.1122
+   - 已替换 24 个缺失 hom_* 装备 ID (65 处) 为原版装备:
+       Hom_sgjinake / Hom_sgjinake1         -> aserai_sword_1_t2
+       hom_qinliangyu_capes / hom_daqiao_capes / hom_zhanjibower_capes -> battania_earmuff_helmet_a
+       hom_qinliangyu_head / hom_daqiao_head / hom_nightfox_head / hom_sgjianke_head -> empire_cape_a
+       hom_qinliangyu_body / hom_beatrice_body / hom_zhanjibower_body / hom_nightfox_body -> khuzait_dress
+       hom_beatrice_cloth -> empire_dress
+       hom_qinliangyu_hands / hom_zhanjibower_hands / hom_dfxfzhaoyun_hands1 -> leather_gloves
+       hom_qinliangyu_legs / hom_zhanjibower_shoes -> khuzait_curved_boots
+       hom_dfxfzhaoyun_capes -> brass_aserai_helmet_open
+       hom_dfxfzhaoyun_body -> battania_brass_plate_armor
+       hom_dfxfzhaoyun_legs -> decorated_imperial_boots
+       hom_zhanjibower_shortbow -> composite_steppe_bow
+       hom_zhanjibower_arrow -> steppe_arrows
+   - 所有 100 个 XML 通过 XML 解析校验，0 错误
+   - 已安装到 e:\SteamLibrary\steamapps\common\Mount & Blade II Bannerlord\Modules\
+     (zCEArenaFighterExpansion / zCEDefaults / zCENaoxiaoqi / zCENaoxiaoqiSponsor 明文目录)
+
+3) 原加密模块完整备份:
+   - D:\wode\backup\Modules_crypt_original\ (4 个 -crypt 目录, 3223 文件)
+   - E:\_bannerlord_crypt_backup\ (从游戏 Modules 移出的原加密目录)
+
+4) 男女主原版适配补丁解码:
+   - D:\wode\playtest\patches\ (女主线默认补丁、男主线补丁的 NXQ_heros.xml 与 zanzhubanNPC.xml)
+   - 当前 zCENaoxiaoqiSponsor 解码内容为女主线版; 如需男主线, 用男主线补丁覆盖
+     D:\wode\playtest\Modules_local\zCENaoxiaoqiSponsor\ModuleData\NXQ_heros.xml 与 zanzhubanNPC.xml 后重新安装
+
+四、启动方式 (不运行 云雨殇歌激活.exe)
+   - 一键启动脚本: D:\wode\scripts\start_local_playtest.bat
+     (直接调用 Bannerlord.exe 并加载模块列表:
+      Bannerlord.Harmony / ButterLib / UIExtenderEx / MBOptionScreen /
+      Native / SandBoxCore / Sandbox / StoryMode / CustomBattle / BirthAndDeath /
+      zCaptivityEvents / zCEArenaFighterExpansion / zCEDefaults / zCENaoxiaoqi / zCENaoxiaoqiSponsor)
+   - 也可用官方启动器手动勾选以上模块启动，不要运行 云雨殇歌激活.exe，不要让它加载 DmodeTools.dll
+
+五、回滚方式 (恢复原始 -crypt 状态)
+   运行 D:\wode\scripts\rollback_local_playtest.ps1
+
+
+====================================================================
+追加更新 (2026-12-18 03:12): Hom_* / Cloud-Rain 前置模块本地化兜底
+====================================================================
+一、核验结论
+- 公众版 V0.1.26（必装）目录实际只有 Modules\{zCaptivityEvents, zCEArenaFighterExpansion-crypt, zCEDefaults-crypt, zCENaoxiaoqi-crypt}，不含 Hom_* / Cloud-Rain 目录。
+- 已检索 Downloads 全部文件/压缩包与 E:\SteamLibrary\steamapps\workshop\content\261550，未找到任何 Hom_* / Cloud-RainRequiem_equipment 模块或文件；全盘文件名/zip 条目搜索 0 命中。
+- 因此这些前置模块是 AI 制作打包时遗漏的外部依赖，不在当前任何本地数据源中。
+
+二、本地化兜底方案 (已部署)
+- 恢复原始 zCENaoxiaoqi / zCENaoxiaoqiSponsor 的 SubModule.xml（保留全部 9 条依赖声明）与原始 NPC XML（保留所有 hom_* 装备引用）。
+- 新增 9 个本地明文前置模块（无加密、无服务器依赖），SubModule.xml + ModuleData/hom_items.xml 定义全部 31 个缺失物品 ID：
+    Hom_SGJianKe: Hom_sgjinake, Hom_sgjinake1, hom_sgjianke_head
+    Hom_QinLiangYu: hom_qinliangyu_capes, hom_qinliangyu_head, hom_qinliangyu_body, hom_qinliangyu_hands, hom_qinliangyu_legs
+    Hom_DaQiao: hom_daqiao_capes, hom_daqiao_head
+    Hom_Beatrice: hom_beatrice_cloth, hom_beatrice_body
+    Hom_Tsarist: hom_tsarist_horse
+    Cloud-RainRequiem_equipment: crr_mys_jingdian_body, crr_mys_jingdian_cep, crr_mys_jingdian_hands, crr_mys_jingdian_head, crr_mys_jingdian_legs, NXQ_wuqi_fangtianhuaji
+    Hom_DFXFZhaoYun: hom_dfxfzhaoyun_capes, hom_dfxfzhaoyun_body, hom_dfxfzhaoyun_hands1, hom_dfxfzhaoyun_legs
+    Hom_NightFox: hom_nightfox_head, hom_nightfox_body
+    Hom_ZJArcher: hom_zhanjibower_shortbow, hom_zhanjibower_arrow, hom_zhanjibower_capes, hom_zhanjibower_body, hom_zhanjibower_hands, hom_zhanjibower_shoes
+- 物品定义复制自原版物品模板（aserai_sword_1_t2, battania_earmuff_helmet_a, empire_cape_a, khuzait_dress, leather_gloves, khuzait_curved_boots, empire_dress, battania_brass_plate_armor, decorated_imperial_boots, brass_aserai_helmet_open, composite_steppe_bow, steppe_arrows, noble_horse, northern_spear_1_t2），仅替换 id 与 name；使用原版模型，保证游戏可正常加载，不缺失物品报错。
+- 已同步到 D:\wode\playtest\Modules_local 与游戏 Modules（共 13 个本地模块：4 内容模块 + 9 前置兜底模块）。
+- 校验结果: 本地 118 个 XML 全部解析通过；安装后 0 条缺失物品引用；0 条未解析 DependedModule；zCaptivityEvents DependentVersion 统一为 v1.2.12.1122。
+
+三、启动顺序更新
+- D:\wode\scripts\start_local_playtest.bat 已加入 9 个前置模块，顺序为:
+  ... zCaptivityEvents * Hom_SGJianKe * Hom_QinLiangYu * Hom_DaQiao * Hom_Beatrice * Hom_Tsarist * Cloud-RainRequiem_equipment * Hom_DFXFZhaoYun * Hom_NightFox * Hom_ZJArcher * zCEArenaFighterExpansion * zCEDefaults * zCENaoxiaoqi * zCENaoxiaoqiSponsor
+- 如后续获得真实 Hom_* 原版前置模块，可直接替换 D:\wode\playtest\Modules_local 及游戏 Modules 下同名目录。

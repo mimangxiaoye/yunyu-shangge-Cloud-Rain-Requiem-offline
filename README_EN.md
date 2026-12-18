@@ -12,7 +12,7 @@ Off-peak pricing is half of peak pricing. Beijing time, Monday to Friday (exclud
 ## Direct Download & Play (finished packages on Releases)
 Download: https://github.com/mimangxiaoye/yunyu-shangge-offline/releases/tag/v1.0.1
 
-> v1.0.1 update: adds the runtime logger component (every launch automatically writes `Modules\zCENaoxiaoqi-crypt\launch_*.log`) and blocks the anti-resale popup (Q group 690071589) shown at startup by the original HFor1.2 module.
+> v1.0.1 update: adds the runtime logger component (every launch automatically writes `Modules\zCENaoxiaoqi-crypt\launch_*.log`) and blocks the anti-resale popup (Q group ******) shown at startup by the original HFor1.2 module.
 
 - Recommended full package: `yunyu-shangge-bin-Modules-part1.zip` + `yunyu-shangge-bin-Modules-part2.zip`
   - Note: GitHub caps a single Release asset at 2GB and a single repository file at 100MB, while the full bin+Modules archives total about 2.7GB, so the full package is split into two archives in Releases; the main repository only holds instructions, installation text and open-source scripts.

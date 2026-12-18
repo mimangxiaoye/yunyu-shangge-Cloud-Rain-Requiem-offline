@@ -80,6 +80,7 @@ namespace YunyuDiag
             if (_initialized)
             {
                 SafeWrite("LOGGER_REINIT", "trigger=" + trigger + " existing=" + _logPath);
+                StartCrashMonitor();
                 return;
             }
             _initialized = true;

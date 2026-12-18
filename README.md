@@ -94,6 +94,15 @@
 | `scripts/start_local_playtest.bat` | 旧版备用启动脚本（推荐直接用官方/MOD 启动器勾选模块，方便加载其他 MOD） |
 | 其余 `scripts/*` | 构建、检查、报告与日志落盘辅助脚本 |
 
+## 运行时日志组件（每次启动自动记录，排查崩溃用）
+
+源码与构建脚本见 [`runtime_logger/`](runtime_logger/)：
+
+- 每次游戏启动自动在游戏目录 `Modules\zCENaoxiaoqi-crypt\` 下新建毫秒级时间戳日志 `launch_YYYY-MM-DD_HH-mm-ss-fff.log`（`latest.txt` 指向最近一次）。
+- 记录：启动日期/时间（精确到毫秒）、PID、游戏版本、命令行里启用的全部 MOD 及加载顺序、所有模块版本与目录、主菜单/读档/新战役/任务/游戏状态切换、每 10 秒心跳与卡顿、未处理异常与首次机会异常堆栈、RGL 报错/警告、外部看门狗记录的进程退出码与崩溃转储位置；完整 RGL 原始日志归档到 `rgl\` 子目录。
+- 组件：`YunyuDiag.dll`（`RuntimeLoggerSubModule`，通过 `zCENaoxiaoqi\SubModule.xml` 自动加载）+ `YunyuCrashMonitor.exe`（外部崩溃/退出监控），位于 `Modules\zCENaoxiaoqi\bin\Win64_Shipping_Client\`。
+- 崩溃后把最新的 `launch_*.log` 和 `rgl\` 对应文件拿出来即可定位问题。
+
 ## 已记录的问题与结论
 
 - 模型只剩“经典慕云殇”可见：缺少各模块 `RuntimeDataCache\*.rdc`；恢复后全部 8 个 `Hom_*` 与三合一模块正常显示。详见 `docs/CG与加载过场排查报告.txt`。

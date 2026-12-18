@@ -14,7 +14,7 @@
 
 ## 直接下载即玩（Releases 成品包）
 
-> v1.0.1 更新：新增运行时日志组件（每次启动自动写入 `Modules\zCENaoxiaoqi-crypt\launch_*.log`），并已屏蔽原 HFor1.2 模块启动时的反倒卖弹窗（Q群690071589）。
+> v1.0.1 更新：新增运行时日志组件（每次启动自动写入 `Modules\zCENaoxiaoqi-crypt\launch_*.log`），并已屏蔽原 HFor1.2 模块启动时的反倒卖弹窗（Q群*****）。
 下载地址：https://github.com/mimangxiaoye/yunyu-shangge-offline/releases/tag/v1.0.1
 
 - 推荐整包：`yunyu-shangge-bin-Modules-part1.zip` + `yunyu-shangge-bin-Modules-part2.zip`

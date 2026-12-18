@@ -56,3 +56,8 @@
 - Cloud-RainRequiem_MYS / SHaoEn / YYT 的 RuntimeDataCache 为可选缓存，已省略以减小体积。
 - zCENaoxiaoqi 包含从创意工坊复制的 AssetPackages\pack0.tpac（13 张 UI_loading 过场加载图）。
 - 所有模块 XML 已校验（0 缺失物品引用、0 未解析依赖）；源码脚本与报告见仓库与 yunyu-shangge-tools-docs.zip。
+
+附：运行时日志（自动启用，排查崩溃用）
+- 每次启动都会自动在游戏目录 Modules\zCENaoxiaoqi-crypt\ 下新建 launch_日期_时间_毫秒.log（latest.txt 指向最近一次）。
+- 记录：启动日期时间(毫秒)、游戏版本、启用的全部 MOD 及顺序、各模块版本、状态切换、读档/新战役/任务事件、10 秒心跳与卡顿、异常堆栈、RGL 报错、退出码与崩溃转储位置；完整 RGL 日志归档在 rgl\ 子目录。
+- 崩溃后把最新的 launch_*.log 与 rgl\ 对应文件发出来即可定位问题。

@@ -1,4 +1,4 @@
-## 我创建了个交流群啊 [## ](https://discord.gg/VbaA6EvTY) 第一次创建，进群请参考规则，否则会被踢出
+## 我创建了个交流群啊 [##(https://discord.gg/VbaA6EvTY ](https://discord.gg/VbaA6EvTY) 第一次创建，进群请参考规则，否则会被踢出
 
 
 **中文** | [English](README_EN.md)

@@ -2,6 +2,9 @@
 
 ## Unless something unexpected happens, v1.0.1 should be the final release. This version adds the logging that wasn't there before and removes that baffling popup. I've run out of money on DeepSeek (the Chinese slang "没米了" literally means "out of rice" — broke), so the project is paused for now. If you'd like to support me, here's my Afdian page: https://afdian.com/a/mimangxiaoye — of course it's not mandatory at all, you don't have to sponsor me; every cent of any sponsorship will go straight into this project, and if someone does sponsor me I'll publish an itemized money list telling everyone exactly what the money was spent on. I would never pocket it — if I were the type to pocket money, I wouldn't have open-sourced this project in the first place. Alright, enjoy the game, and I hope there are fewer scammers in this world.
 
+This project is currently paused for updates; the version number is temporarily frozen. The reason: funds have temporarily run out. Below is the detailed record:
+<img width="1027" height="1050" alt="image" src="https://github.com/user-attachments/assets/775fa790-849c-4cbe-add0-b269fd6bdc4b" />
+
 Updates will also only be pushed during off-peak hours.
 Here is the official pricing description (for DeepSeek API pricing, which this project's development relies on):
 Off-peak pricing is half of peak pricing. Beijing time, Monday to Friday (excluding Chinese statutory holidays), 9:00–12:00 and 14:00–18:00 are peak hours; all other times, including the entire weekend and Chinese statutory holidays, are off-peak hours.

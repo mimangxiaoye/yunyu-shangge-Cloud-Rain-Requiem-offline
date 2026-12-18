@@ -1,15 +1,15 @@
 import os, shutil, re
 
 SRC = r'D:\wode\runtime_logger\build'
-TARGETS = [
-    r'E:\SteamLibrary\steamapps\common\Mount & Blade II Bannerlord\Modules\zCENaoxiaoqi',
-    r'D:\wode\playtest\Modules_local\zCENaoxiaoqi',
+MODULES_DIRS = [
+    r'E:\SteamLibrary\steamapps\common\Mount & Blade II Bannerlord\Modules',
+    r'D:\wode\playtest\Modules_local',
 ]
 LOG_DIRS = [
     r'E:\SteamLibrary\steamapps\common\Mount & Blade II Bannerlord\Modules\zCENaoxiaoqi-crypt',
 ]
 
-SUBMODULE_XML_BLOCK = '''  <SubModules>
+ZCE_SUBMODULE_BLOCK = '''  <SubModules>
     <SubModule>
       <Name value="Yunyu Runtime Logger" />
       <DLLName value="YunyuDiag.dll" />
@@ -21,32 +21,72 @@ SUBMODULE_XML_BLOCK = '''  <SubModules>
     </SubModule>
   </SubModules>'''
 
-for mod in TARGETS:
-    bindir = os.path.join(mod, 'bin', 'Win64_Shipping_Client')
+GUARD_SUBMODULE_BLOCK = '''\t\t<SubModule>
+\t\t\t<Name value="Yunyu Popup Guard"/>
+\t\t\t<DLLName value="YunyuDiag.dll"/>
+\t\t\t<SubModuleClassType value="YunyuDiag.PopupGuardSubModule"/>
+\t\t\t<Tags>
+\t\t\t\t<Tag key="DedicatedServerType" value="none" />
+\t\t\t\t<Tag key="IsNoRenderModeElement" value="false" />
+\t\t\t</Tags>
+\t\t</SubModule>
+'''
+
+for mods in MODULES_DIRS:
+    # 1) zCENaoxiaoqi: logger submodule + dll + monitor exe
+    zce = os.path.join(mods, 'zCENaoxiaoqi')
+    bindir = os.path.join(zce, 'bin', 'Win64_Shipping_Client')
     os.makedirs(bindir, exist_ok=True)
     for fn in ['YunyuDiag.dll', 'YunyuCrashMonitor.exe']:
         shutil.copy2(os.path.join(SRC, fn), os.path.join(bindir, fn))
         print('copied', os.path.join(bindir, fn))
-    sm = os.path.join(mod, 'SubModule.xml')
+    sm = os.path.join(zce, 'SubModule.xml')
     with open(sm, 'r', encoding='utf-8-sig') as f:
         txt = f.read()
-    if 'YunyuDiag.dll' in txt:
-        print('SubModule.xml already has logger:', sm)
-    else:
-        # replace empty <SubModules>...</SubModules> or insert block before <Xmls>
+    if 'YunyuDiag.dll' not in txt:
         pat = re.compile(r'<SubModules>\s*</SubModules>', re.S)
         if pat.search(txt):
-            txt = pat.sub(SUBMODULE_XML_BLOCK, txt, count=1)
+            txt = pat.sub(ZCE_SUBMODULE_BLOCK, txt, count=1)
         else:
             m = re.search(r'<SubModules>.*?</SubModules>', txt, re.S)
             if m:
-                txt = txt[:m.end()] + '\n' + SUBMODULE_XML_BLOCK + txt[m.end():]
+                txt = txt[:m.end()] + '\n' + ZCE_SUBMODULE_BLOCK + txt[m.end():]
             else:
                 idx = txt.find('<Xmls>')
-                txt = txt[:idx] + SUBMODULE_XML_BLOCK + '\n\n' + txt[idx:]
+                txt = txt[:idx] + ZCE_SUBMODULE_BLOCK + '\n\n' + txt[idx:]
         with open(sm, 'w', encoding='utf-8') as f:
             f.write(txt)
         print('updated SubModule.xml:', sm)
+    else:
+        print('SubModule.xml already has logger:', sm)
+
+    # 2) HFor1.2: early popup guard submodule first + dll
+    hf = os.path.join(mods, 'HFor1.2')
+    hfbin = os.path.join(hf, 'bin', 'Win64_Shipping_Client')
+    os.makedirs(hfbin, exist_ok=True)
+    for fn in ['YunyuDiag.dll', 'YunyuCrashMonitor.exe']:
+        shutil.copy2(os.path.join(SRC, fn), os.path.join(hfbin, fn))
+        print('copied', os.path.join(hfbin, fn))
+    hsm = os.path.join(hf, 'SubModule.xml')
+    with open(hsm, 'r', encoding='utf-8-sig') as f:
+        htxt = f.read()
+    if 'PopupGuardSubModule' not in htxt:
+        # backup once
+        bak = hsm + '.yunyu_orig'
+        if not os.path.exists(bak):
+            shutil.copy2(hsm, bak)
+        m = re.search(r'<SubModules>', htxt)
+        if m:
+            htxt = htxt[:m.end()] + '\n' + GUARD_SUBMODULE_BLOCK + htxt[m.end():]
+        else:
+            idx = htxt.find('<Xmls>')
+            block = '<SubModules>\n' + GUARD_SUBMODULE_BLOCK + '\t</SubModules>\n\n'
+            htxt = htxt[:idx] + block + htxt[idx:]
+        with open(hsm, 'w', encoding='utf-8') as f:
+            f.write(htxt)
+        print('updated HFor1.2 SubModule.xml:', hsm)
+    else:
+        print('HFor1.2 SubModule.xml already has guard:', hsm)
 
 for d in LOG_DIRS:
     os.makedirs(d, exist_ok=True)

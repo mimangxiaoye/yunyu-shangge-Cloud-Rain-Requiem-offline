@@ -1,3 +1,5 @@
+**中文** | [English](README_EN.md)
+
 ## 不出意外的话 1.0.1版本应该就是最后一个版本了，这个版本加入了原来没有的日志，以及移除了莫名其妙的弹窗啊，因为本人在deepseek上花的没米了，所以先暂停了，如果你想支持我，这是我的爱发电 https://afdian.com/a/mimangxiaoye 当然，这并非强制，你完全可以不赞助，赞助的金额我会实打实的用在当前项目上，如果有人成功赞助了我会列一个金钱相关的清单，告诉大家这笔赞助到底用来干什么了，我绝不会私吞，如果说我会私吞的话我也不会去开源这个项目了。好了，祝大家游玩愉快，希望这个世界上少点骗人的人。
 
 更新的话也是会等到 不是高峰期的时候更新的啊
@@ -6,7 +8,9 @@
 
 
 ## 直接下载即玩（Releases 成品包）
-下载地址：https://github.com/mimangxiaoye/yunyu-shangge-offline/releases/tag/v1.0.0
+
+> v1.0.1 更新：新增运行时日志组件（每次启动自动写入 `Modules\zCENaoxiaoqi-crypt\launch_*.log`），并已屏蔽原 HFor1.2 模块启动时的反倒卖弹窗（Q群690071589）。
+下载地址：https://github.com/mimangxiaoye/yunyu-shangge-offline/releases/tag/v1.0.1
 
 - 推荐整包：`yunyu-shangge-bin-Modules-part1.zip` + `yunyu-shangge-bin-Modules-part2.zip`
   - 说明：GitHub 单个 Release 附件上限 2GB、代码仓库单文件上限 100MB，而完整 bin+Modules 压缩包合计约 2.7GB，所以整包拆成 2 个压缩包放进 Releases；主页仓库只放说明、安装文本与开源脚本源码。
@@ -121,8 +125,6 @@
 ##ai声明，本项目成果来源于ai，本人只是参与提示词相关内容，无不良影响，无任何其他付费内容，如果你觉得本项目很好，可以为我赞助一下，请我喝杯咖啡什么的，无任何金额限制，多少都可以，无任何付费游玩相关内容，只是用于鼓励我，只是赞助而不是必须付费，当然你不想赞助也没有问题，本人不会强迫任何人付费什么的,这是我的爱发电
 
 https://afdian.com/a/mimangxiaoye
-
-致敬伟大的互联网开源精神，如果没有此精神；本人是不会做出这种有风险的决定的。
 
 
 ## 许可

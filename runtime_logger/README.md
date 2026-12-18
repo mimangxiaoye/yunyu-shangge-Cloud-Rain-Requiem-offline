@@ -1,4 +1,4 @@
-# 云雨殇歌 运行时日志组件（YunyuDiag / YunyuCrashMonitor）
+# 云雨殇歌 运行时日志组件（YunyuDiag / YunyuCrashMonitor / PopupGuard）
 
 每次游戏启动都会自动在游戏目录 `Modules\zCENaoxiaoqi-crypt\` 下新建一个毫秒级时间戳日志：
 `launch_YYYY-MM-DD_HH-mm-ss-fff.log`（并更新 `latest.txt`），用于定位 MOD/其他 MOD 导致的卡死、报错与崩溃。
@@ -6,6 +6,7 @@
 ## 组成
 
 - `RuntimeLogger.cs` → 编译为 `YunyuDiag.dll`，通过 `Modules\zCENaoxiaoqi\SubModule.xml` 的 `<SubModules>` 自动加载（`YunyuDiag.RuntimeLoggerSubModule`）。
+- `PopupGuard.cs` → 同一 `YunyuDiag.dll` 内的 `YunyuDiag.PopupGuardSubModule`，注册在 `Modules\HFor1.2\SubModule.xml` 的 `<SubModules>` 最前面（早于 Hom.dll 加载）。它用 Harmony 把 `System.Windows.Forms.MessageBox.Show` 的所有重载前缀替换为直接返回 `DialogResult.OK`，从而屏蔽原 HFor1.2 模块启动时弹出的反倒卖弹窗（标题「Q群690071589(不用管我，我自己会关闭)」，内容「抵制倒卖，从我做起！倒卖狗必断子绝孙」）。命中时日志写入 `[POPUP_BLOCKED]`。
 - `YunyuCrashMonitor.cs` → 编译为 `YunyuCrashMonitor.exe`，由日志模块在游戏启动时自动拉起，作为外部看门狗：
   - 实时跟踪 `rgl_log_<pid>.txt`、`rgl_log_errors_<pid>.txt`、`watchdog_log_<pid>.txt` 中的错误/警告；
   - 游戏退出/崩溃时记录退出码（含 0xC0000005 等崩溃码说明）与本次启动耗时；

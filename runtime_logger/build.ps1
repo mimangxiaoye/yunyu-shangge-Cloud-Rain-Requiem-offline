@@ -14,7 +14,7 @@ New-Item -ItemType Directory -Force -Path $out | Out-Null
   /r:"$gameBin\TaleWorlds.ModuleManager.dll" `
   /r:"$gameBin\TaleWorlds.DotNet.dll" `
   /r:"$gameBin\TaleWorlds.ObjectSystem.dll" `
-  "$src\RuntimeLogger.cs"
+  "$src\RuntimeLogger.cs" "$src\PopupGuard.cs"
 if ($LASTEXITCODE -ne 0) { throw 'compile YunyuDiag.dll failed' }
 
 & $csc /nologo /optimize+ /target:exe /out:"$out\YunyuCrashMonitor.exe" `

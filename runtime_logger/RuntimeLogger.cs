@@ -188,7 +188,7 @@ namespace YunyuDiag
             {
                 int total = 0;
                 int selected = 0;
-                foreach (ModuleInfo mi in ModuleHelper.GetModules())
+                foreach (ModuleInfo mi in ModuleHelper.GetActiveModules())
                 {
                     total++;
                     if (mi.IsSelected) selected++;

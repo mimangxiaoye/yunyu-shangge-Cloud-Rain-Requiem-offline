@@ -1,3 +1,32 @@
+## 12/24 当前进度：已适配最新 Bannerlord `v1.5.7`（buildid 26566465），可下载 `v1.5.7` 补丁直接覆盖游玩
+
+### v1.5.7 更新日志（从 v1.4.8 升级）
+- **`YunyuDiag.dll`（`zCENaoxiaoqi` / `HFor1.2`）**：`TaleWorlds.ModuleManager.ModuleHelper.GetModules()` 无参重载已在 `v1.5.7` 移除，改为 `ModuleHelper.GetActiveModules()` 并重新编译部署。
+- **`CaptivityEvents.dll`（`v1.4.5.1400` 兼容补丁）**：修复 6 处 `v1.5.7` 破坏性 API 变更（ABI 复扫 `0` 缺失类型 / `0` 缺失成员）：
+  1. `CEIncidentHandler::RegisterIncident`：注入 `TriggerObj157(int mask)` 与 `TypeName157(int)`，将旧版位掩码映射为 `v1.5.7` 的 `Incident.IncidentTrigger` 字符串集合，重定向至新版 `Incident::Initialize(..., IncidentTrigger, string, CampaignTime, Func)`。
+  2. `<>c__DisplayClass16_0::<GetOccurableEventsForTrigger>b__0`：枚举位运算 `and` 改为 `Incident.Trigger.HasTrigger(TriggerObj157(this.trigger))`。
+  3. `CaptiveSpecifics::CECaptivityLeave`：移除已废弃的 `PartyBase::UpdateVisibilityAndInspected(CampaignVec2, float)` 调用。
+  4. `SharedCallBackHelper::ConsequenceTeleportPlayer`：移除已废弃的 `Hideout::set_IsSpotted(bool)` 调用。
+  5. `CEBrothelClanFinanceItemVM/<GetManageWorkshopItems>d__4::MoveNext`：两个 `ClanCardSelectionItemInfo` 构造函数补入新版末尾参数 `isInitiallySelected = false`。
+- **自定义弹窗与事件修复（沿用并随补丁打包）**：
+  - 补齐 `Modules\zCENaoxiaoqi\Settings\CEModuleCustom.xml`（注册 75 个自定义 `CESkill`，修复新版 CaptivityEvents 跳过自定义模组弹窗的问题）。
+  - 随包包含 `pack0.tpac`（38 图合并随机加载池）与 `YunyuLoadingRandom.dll`。
+  - `HFor1.2\SubModule.xml` 继续禁用不兼容新版本的 `HighHeels.dll` 与 `MixAndMatchWeaponPack.dll`。
+- **ABI 静态扫描通过**：`CaptivityEvents.dll`、`YunyuDiag.dll`、`YunyuLoadingRandom.dll`、`ModderLords.CompatSync.dll`、`Bannerlord.ButterLib.dll`、`Bannerlord.UIExtenderEx.dll`、`MCMv5.dll` 均为 `UnresolvedAsm=0 / MissingTypes=0 / MissingMembers=0`。
+
+### 前置依赖清单（v1.5.7 必装）
+| 前置模块 | 模块 ID | 已验证版本 | 来源 |
+| --- | --- | --- | --- |
+| Harmony | `Bannerlord.Harmony` | `v2.4.3.251` | 创意工坊 / NexusMods |
+| ButterLib | `Bannerlord.ButterLib` | `v2.12.0` | 创意工坊 `2859232415` |
+| UIExtenderEx | `Bannerlord.UIExtenderEx` | `v3.0.3` | 创意工坊 `2859222409` |
+| Mod Configuration Menu v5 | `Bannerlord.MBOptionScreen` | `v5.13.1` | 创意工坊 `2859238197` |
+| Captivity Events | `zCaptivityEvents` | `v1.4.5.1400`（已打 `v1.5.7` 补丁） | 补丁包内含 |
+
+> **v1.5.7 补丁用法**：先按下方 `v1.0.1` 安装基础整包，再将 Release `v1.5.7` 中的 `yunyu-shangge-v1.5.7-patch.zip` 解压覆盖到游戏根目录（`Mount & Blade II Bannerlord`）。
+
+---
+
 ## 我创建了个交流群啊 (https://discord.gg/VbaA6EvTY ] 第一次创建，进群请参考规则，否则会被踢出
 
 当然了，我所制作的开源指的是大家可以在不赞助的情况下免费游玩皮肤包和最新版（只有有本地文件才可以，当前我放出来的就是我本地的文件，买的 呜呜呜，我的大洋）（作者网站没了，你之前赞助了也玩不了），其他东西暂未开源，因为其他东西没什么好开源的，只能通过图片逆向去制作模型，但制作了模型好像也没什么用了。所以可以理解为最后一个版本吧，没什么好东西。。。。

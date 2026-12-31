@@ -2,33 +2,34 @@
 
 ## 12/24 当前进度：已适配最新 Bannerlord `v1.5.7`（buildid 26566465），可下载 `v1.5.7` 补丁直接覆盖游玩
 
-### 更新日志（`v1.2.12` → `v1.5.7`）
-- **合并说明**：本 `v1.5.7` 补丁已完整覆盖此前 `v1.4.8` 适配的全部内容，无需再单独安装 `v1.4.8` 补丁；原 `v1.2.12` 基础包用户直接覆盖本补丁即可升级至 `v1.5.7`。
+## 12/31 当前进度：已适配最新 Bannerlord `v1.5.8`（buildid 27601196），可下载 `v1.5.8` 补丁直接覆盖游玩
+
+### 更新日志（`v1.2.12` → `v1.5.8`）
+- **合并说明**：本 `v1.5.8` 补丁已完整覆盖此前 `v1.4.8` 与 `v1.5.7` 适配的全部内容，无需再单独安装旧版补丁；原 `v1.2.12` 基础包用户直接覆盖本补丁即可升级至 `v1.5.8`。
+- **`v1.5.7` → `v1.5.8` 阶段修复（本版新增）**：
+  - **`CaptivityEvents.dll`（修复 Harmony/反射失效目标）**：`IncidentsCampaignBehaviour` 已将事件冷却与结算逻辑迁移至 `TaleWorlds.CampaignSystem.Incidents.IncidentManager`，原 `CEIncidentsCampaignBehaviourPatch` 在 `harmony.PatchAll()` 阶段找不到 `OnIncidentResolved`。已使用 `scripts/v158/PatchCe158.cs` 将 `[HarmonyPatch]`、`_incidentsOnCooldown`、`_lastGlobalIncidentCooldown`、`GetCooldownTimeDelegate`、`Prefix` 参数及 `.cctor` 中的 `AccessTools` 反射全部重定向至 `IncidentManager`（`IncidentResolved` / `GetCooldownTime`）。
+  - **Harmony 目标复扫**：`CheckHarmony158b.exe` 静态校验由 `OK=22, MISS=1` 变为 **`OK=23, MISS=0`**。
+  - **注释同步**：`Modules\HFor1.2\SubModule.xml` 中禁用 `HighHeels.dll` / `MixAndMatchWeaponPack.dll` 的注释更新为 `v1.5.8`。
+- **`v1.4.8` → `v1.5.7` 阶段修复（已包含）**：
+  - **`YunyuDiag.dll`（`zCENaoxiaoqi` / `HFor1.2`）**：`TaleWorlds.ModuleManager.ModuleHelper.GetModules()` 无参重载已移除，改为 `ModuleHelper.GetActiveModules()` 并重新编译部署。
+  - **`CaptivityEvents.dll`（`v1.4.5.1400` 兼容补丁）**：修复 6 处 `v1.5.7` 破坏性 API 变更（`CEIncidentHandler::RegisterIncident`、`GetOccurableEventsForTrigger`、`CECaptivityLeave`、`ConsequenceTeleportPlayer`、`CEBrothelClanFinanceItemVM`）。
 - **`v1.2.12` → `v1.4.8` 阶段修复（已包含）**：
   - 补齐 `Modules\zCENaoxiaoqi\Settings\CEModuleCustom.xml`（注册 75 个自定义 `CESkill`，修复新版 CaptivityEvents 跳过自定义模组弹窗的问题）。
   - 合并 38 张加载插图至 `Modules\zCENaoxiaoqi\AssetPackages\pack0.tpac`，并新增 `YunyuLoadingRandom.dll` 实现随机加载图。
   - `HFor1.2\SubModule.xml` 禁用不兼容新版本的 `HighHeels.dll` 与 `MixAndMatchWeaponPack.dll`。
   - 修复多处事件 XML XSD 校验、重名事件、断链跳转、`'One Handed'` 技能拼写与缺失背景图占位符引用。
-- **`v1.4.8` → `v1.5.7` 阶段修复（本版新增）**：
-  - **`YunyuDiag.dll`（`zCENaoxiaoqi` / `HFor1.2`）**：`TaleWorlds.ModuleManager.ModuleHelper.GetModules()` 无参重载已在 `v1.5.7` 移除，改为 `ModuleHelper.GetActiveModules()` 并重新编译部署。
-  - **`CaptivityEvents.dll`（`v1.4.5.1400` 兼容补丁）**：修复 6 处 `v1.5.7` 破坏性 API 变更（ABI 复扫 `0` 缺失类型 / `0` 缺失成员）：
-    1. `CEIncidentHandler::RegisterIncident`：注入 `TriggerObj157(int mask)` 与 `TypeName157(int)`，将旧版位掩码映射为 `v1.5.7` 的 `Incident.IncidentTrigger` 字符串集合，重定向至新版 `Incident::Initialize(..., IncidentTrigger, string, CampaignTime, Func)`。
-    2. `<>c__DisplayClass16_0::<GetOccurableEventsForTrigger>b__0`：枚举位运算 `and` 改为 `Incident.Trigger.HasTrigger(TriggerObj157(this.trigger))`。
-    3. `CaptiveSpecifics::CECaptivityLeave`：移除已废弃的 `PartyBase::UpdateVisibilityAndInspected(CampaignVec2, float)` 调用。
-    4. `SharedCallBackHelper::ConsequenceTeleportPlayer`：移除已废弃的 `Hideout::set_IsSpotted(bool)` 调用。
-    5. `CEBrothelClanFinanceItemVM/<GetManageWorkshopItems>d__4::MoveNext`：两个 `ClanCardSelectionItemInfo` 构造函数补入新版末尾参数 `isInitiallySelected = false`。
 - **ABI 静态扫描通过**：`CaptivityEvents.dll`、`YunyuDiag.dll`、`YunyuLoadingRandom.dll`、`ModderLords.CompatSync.dll`、`Bannerlord.ButterLib.dll`、`Bannerlord.UIExtenderEx.dll`、`MCMv5.dll` 均为 `UnresolvedAsm=0 / MissingTypes=0 / MissingMembers=0`。
 
-### 前置依赖清单（v1.5.7 必装）
+### 前置依赖清单（v1.5.8 必装）
 | 前置模块 | 模块 ID | 已验证版本 | 来源 |
 | --- | --- | --- | --- |
 | Harmony | `Bannerlord.Harmony` | `v2.4.3.251` | 创意工坊 / NexusMods |
 | ButterLib | `Bannerlord.ButterLib` | `v2.12.0` | 创意工坊 `2859232415` |
 | UIExtenderEx | `Bannerlord.UIExtenderEx` | `v3.0.3` | 创意工坊 `2859222409` |
 | Mod Configuration Menu v5 | `Bannerlord.MBOptionScreen` | `v5.13.1` | 创意工坊 `2859238197` |
-| Captivity Events | `zCaptivityEvents` | `v1.4.5.1400`（已打 `v1.5.7` 补丁） | 补丁包内含 |
+| Captivity Events | `zCaptivityEvents` | `v1.4.5.1400`（已打 `v1.5.8` 补丁） | 补丁包内含 |
 
-> **v1.5.7 补丁用法**：先按下方 `v1.0.1` 安装基础整包，再将 Release `v1.5.7` 中的 `yunyu-shangge-v1.5.7-patch.zip` 解压覆盖到游戏根目录（`Mount & Blade II Bannerlord`）。
+> **v1.5.8 补丁用法**：先按下方 `v1.0.1` 安装基础整包，再将 Release `v1.5.8` 中的 `yunyu-shangge-v1.5.8-patch.zip` 解压覆盖到游戏根目录（`Mount & Blade II Bannerlord`）。
 
 ---
 
